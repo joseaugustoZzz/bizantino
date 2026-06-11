@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Problema de los Generales Bizantinos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0e0f14;
+    --surface:   #14161e;
+    --card:      #1a1d28;
+    --border:    #2a2e42;
+    --gold:      #c9a84c;
+    --gold-dim:  #7d6230;
+    --crimson:   #a83232;
+    --crimson-glow: rgba(168,50,50,.25);
+    --text:      #d8d4c8;
+    --muted:     #7a7870;
+    --accent:    #4e8fcc;
+    --white:     #f0ece2;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 10%, rgba(201,168,76,.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 50% 100%, rgba(168,50,50,.1) 0%, transparent 70%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(201,168,76,.04) 60px),
+      repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(201,168,76,.04) 60px);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: .8;
+  }
+
+  .hero h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.2rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--white);
+    max-width: 900px;
+    text-shadow: 0 0 80px rgba(201,168,76,.2);
+  }
+
+  .hero h1 span { color: var(--gold); }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    max-width: 600px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-style: italic;
+  }
+
+  .hero-meta {
+    margin-top: 2.5rem;
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    color: var(--gold-dim);
+  }
+
+  .hero-meta span { border-left: 2px solid var(--gold-dim); padding-left: .75rem; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bounce 2s infinite;
+    color: var(--gold-dim);
+    font-size: 1.4rem;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ── LAYOUT ── */
+  main { max-width: 860px; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+  /* ── SECTIONS ── */
+  section { margin-top: 5rem; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: .6rem;
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 1.4rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin: 2rem 0 .8rem;
+  }
+
+  p { margin-bottom: 1.2rem; color: var(--text); }
+
+  /* ── ABSTRACT CARD ── */
+  .abstract-card {
+    background: var(--card);
+    border: 1px solid var(--gold-dim);
+    border-left: 4px solid var(--gold);
+    border-radius: 4px;
+    padding: 1.8rem 2rem;
+    margin: 3rem 0;
+    position: relative;
+  }
+  .abstract-card::before {
+    content: '"';
+    font-family: 'Cinzel', serif;
+    font-size: 6rem;
+    color: var(--gold);
+    opacity: .12;
+    position: absolute;
+    top: -.5rem;
+    left: 1rem;
+    line-height: 1;
+  }
+  .abstract-card p { color: var(--text); font-style: italic; margin: 0; }
+
+  /* ── RULE HIGHLIGHT ── */
+  .rule-box {
+    background: linear-gradient(135deg, var(--card), #1e1a2a);
+    border: 1px solid var(--crimson);
+    box-shadow: 0 0 30px var(--crimson-glow), inset 0 0 30px rgba(168,50,50,.04);
+    border-radius: 6px;
+    padding: 1.6rem 2rem;
+    margin: 2.5rem 0;
+    text-align: center;
+  }
+  .rule-box .formula {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2rem;
+    color: var(--white);
+    letter-spacing: .05em;
+    font-weight: 600;
+  }
+  .rule-box .formula span { color: var(--crimson); }
+  .rule-box p { color: var(--muted); font-size: .9rem; margin: .6rem 0 0; }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2rem 0;
+    font-size: .93rem;
+  }
+  .compare-table thead th {
+    background: var(--card);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    padding: .85rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--gold-dim);
+  }
+  .compare-table tbody tr { border-bottom: 1px solid var(--border); }
+  .compare-table tbody tr:hover { background: rgba(201,168,76,.04); }
+  .compare-table td { padding: .75rem 1rem; color: var(--text); }
+  .compare-table td:first-child { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: .82rem; }
+  .badge {
+    display: inline-block;
+    padding: .2rem .55rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+  }
+  .badge-oma { background: rgba(168,50,50,.2); color: #e87878; border: 1px solid rgba(168,50,50,.4); }
+  .badge-sma { background: rgba(78,143,204,.2); color: #7bb8e8; border: 1px solid rgba(78,143,204,.4); }
+
+  /* ── IMAGES ── */
+  .img-block {
+    margin: 2.5rem 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .img-block img {
+    width: 100%;
+    display: block;
+    max-height: 420px;
+    object-fit: cover;
+    filter: brightness(.92) saturate(.85);
+    transition: filter .3s;
+  }
+  .img-block img:hover { filter: brightness(1) saturate(1); }
+  .img-caption {
+    padding: .75rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .img-caption::before { content: '◈'; color: var(--gold-dim); }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.2rem;
+    margin: 2rem 0;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.4rem;
+    transition: border-color .2s, transform .2s;
+  }
+  .card:hover { border-color: var(--gold-dim); transform: translateY(-2px); }
+  .card-icon { font-size: 1.6rem; margin-bottom: .6rem; }
+  .card h4 { font-family: 'Cinzel', serif; font-size: .95rem; color: var(--white); margin-bottom: .5rem; }
+  .card p { font-size: .88rem; color: var(--muted); margin: 0; line-height: 1.55; }
+
+  /* ── TIMELINE ── */
+  .timeline { position: relative; padding-left: 2rem; margin: 2rem 0; }
+  .timeline::before { content: ''; position: absolute; left: .35rem; top: 0; bottom: 0; width: 2px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 2rem; }
+  .tl-dot {
+    position: absolute;
+    left: -1.65rem;
+    top: .35rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px rgba(201,168,76,.4);
+  }
+  .tl-year { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--gold); margin-bottom: .25rem; }
+  .tl-item h4 { font-family: 'Cinzel', serif; font-size: 1rem; color: var(--white); margin-bottom: .35rem; }
+  .tl-item p { font-size: .9rem; color: var(--muted); margin: 0; }
+
+  /* ── CALLOUT ── */
+  .callout {
+    background: var(--card);
+    border-left: 3px solid var(--accent);
+    padding: 1rem 1.4rem;
+    border-radius: 0 4px 4px 0;
+    margin: 2rem 0;
+    font-size: .92rem;
+    color: var(--text);
+  }
+  .callout strong { color: var(--accent); }
+
+  /* ── REFS ── */
+  .refs { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+  .refs h2 { font-size: 1.4rem; }
+  .ref-list { list-style: none; }
+  .ref-list li {
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .87rem;
+    color: var(--muted);
+    padding-left: 1.2rem;
+    position: relative;
+  }
+  .ref-list li::before { content: '→'; position: absolute; left: 0; color: var(--gold-dim); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    color: var(--muted);
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    .hero-meta { flex-direction: column; align-items: center; }
+    .compare-table { font-size: .8rem; }
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<header class="hero">
+  <div class="hero-eyebrow">Computación Distribuida · Teoría de Consenso</div>
+  <h1>El Problema de los<br><span>Generales Bizantinos</span></h1>
+  <p class="hero-sub">Cómo alcanzar consenso en sistemas donde algunos participantes pueden fallar o mentir — el desafío fundamental de la computación distribuida moderna.</p>
+  <div class="hero-meta">
+    <span>Lamport · Shostak · Pease</span>
+    <span>ACM TOPLAS, 1982</span>
+    <span>José A. Zambrano Durán</span>
+    <span>Taller de Programación · 2025</span>
+  </div>
+  <div class="scroll-hint">↓</div>
+</header>
+
+<main>
+
+  <!-- ═══════════ RESUMEN ═══════════ -->
+  <section id="resumen">
+    <div class="section-label">00 · Resumen</div>
+    <div class="abstract-card">
+      <p>El Problema de los Generales Bizantinos, formulado por Leslie Lamport, Robert Shostak y Marshall Pease en 1982, constituye uno de los fundamentos teóricos más importantes de la computación distribuida. Describe, mediante una metáfora militar, la dificultad de alcanzar consenso en un sistema donde algunos nodos pueden fallar o comportarse de forma maliciosa. Sus soluciones algorítmicas — OMA y SMA — sentaron las bases de protocolos modernos como PBFT y de los mecanismos de consenso en redes blockchain.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ INTRODUCCIÓN ═══════════ -->
+  <section id="intro">
+    <div class="section-label">01 · Introducción</div>
+    <h2>El desafío del consenso distribuido</h2>
+    <p>Los sistemas distribuidos modernos están compuestos por miles o millones de procesos que se comunican a través de redes potencialmente poco confiables, como Internet. A diferencia de los sistemas centralizados, los sistemas distribuidos deben coordinar múltiples nodos independientes que pueden estar geográficamente separados y que utilizan tecnologías heterogéneas.</p>
+    <p>El desafío fundamental es lograr que los nodos lleguen a un <strong>acuerdo común — denominado consenso</strong> — sobre un valor o acción, incluso cuando algunos nodos presentan fallos o actúan maliciosamente. Este desafío fue formalizado en 1982 bajo el nombre de "El Problema de los Generales Bizantinos", publicado en <em>ACM Transactions on Programming Languages and Systems</em>.</p>
+
+    <div class="img-block">
+      <img src="https://www.baeldung.com/wp-content/uploads/sites/4/2021/12/Byzantine-Generals-Problem-1024x488.png" alt="Diagrama del Problema de los Generales Bizantinos" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Byzantine_Generals.svg/640px-Byzantine_Generals.svg.png'">
+      <div class="img-caption">Representación clásica del problema: generales leales y traidores coordinando (o saboteando) el ataque</div>
+    </div>
+
+    <div class="callout">
+      <strong>Relevancia actual:</strong> Sus principios son la base de protocolos como PBFT, gRPC y de tecnologías blockchain como Hyperledger Fabric, Bitcoin y Ethereum. Comprender este problema es esencial para todo ingeniero que diseñe sistemas distribuidos robustos.
+    </div>
+  </section>
+
+  <!-- ═══════════ PLANTEAMIENTO ═══════════ -->
+  <section id="planteamiento">
+    <div class="section-label">02 · Planteamiento</div>
+    <h2>La metáfora militar</h2>
+    <p>Varios generales del ejército bizantino acampan con sus ejércitos alrededor de una ciudad enemiga. Para tener éxito, todos los generales <em>leales</em> deben ponerse de acuerdo en un plan común: atacar o retroceder. Si sólo una parte ataca mientras otros se retiran, la derrota es inevitable.</p>
+    <p>La comunicación sólo puede realizarse a través de mensajeros. El problema surge porque entre los generales puede haber <strong>traidores</strong> que envíen mensajes diferentes a distintas partes, o que alteren deliberadamente los mensajes recibidos.</p>
+
+    <h3>Condiciones de consistencia interactiva</h3>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">⚔️</div>
+        <h4>IC1 — Acuerdo</h4>
+        <p>Todos los generales leales deciden sobre el mismo plan de acción, sin excepción.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📜</div>
+        <h4>IC2 — Validez</h4>
+        <p>Si el general comandante es leal, entonces todos los generales leales obedecen la orden que él envía.</p>
+      </div>
+    </div>
+
+    <h3>Traducción al mundo digital</h3>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🏛️</div>
+        <h4>General → Nodo</h4>
+        <p>Cada general representa un nodo, computadora o proceso en la red.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <h4>Mensajero → Canal</h4>
+        <p>Los mensajeros representan los canales de comunicación de la red (TCP/IP, HTTP, etc.).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">☠️</div>
+        <h4>Traidor → Fallo Bizantino</h4>
+        <p>Los traidores son nodos que han fallado o actúan maliciosamente, enviando información contradictoria.</p>
+      </div>
+    </div>
+
+    <h3>La regla de confiabilidad</h3>
+    <div class="rule-box">
+      <div class="formula"><span>n</span> ≥ 3<span>m</span> + 1</div>
+      <p>donde <strong>n</strong> = número total de nodos participantes · <strong>m</strong> = nodos defectuosos/maliciosos máximos tolerables</p>
+    </div>
+    <p>Lamport demostró que si los generales sólo pueden intercambiar mensajes orales, no existe ninguna solución que funcione cuando un tercio o más de los generales son traidores. Con sólo 3 generales, ninguna solución funciona ante 1 traidor.</p>
+  </section>
+
+  <!-- ═══════════ ALGORITMOS ═══════════ -->
+  <section id="algoritmos">
+    <div class="section-label">03 · Soluciones algorítmicas</div>
+    <h2>OMA y SMA: los dos algoritmos de Lamport</h2>
+    <p>Los autores propusieron dos algoritmos para resolver el problema, cada uno con distintos supuestos sobre las capacidades de autenticación de los mensajes.</p>
+
+    <h3>OMA — Algoritmo de Mensajes Orales</h3>
+    <p>Opera bajo el supuesto de que los mensajes pueden ser fabricados o alterados sin autenticación. Opera de forma recursiva: el comandante envía su orden a todos los tenientes; cada teniente actúa como nuevo comandante y reenvía lo recibido; finalmente cada general usa la función de mayoría para decidir.</p>
+
+    <h3>SMA — Algoritmo de Mensajes Firmados</h3>
+    <p>Introduce la <strong>autenticación criptográfica</strong>. Los mensajes llevan una firma digital que no puede ser falsificada. Un nodo traidor no puede forjar la firma de un nodo leal, eliminando la posibilidad de fabricar mensajes fraudulentos en nombre de otro.</p>
+
+    <h3>Comparativa entre algoritmos</h3>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Característica</th>
+          <th><span class="badge badge-oma">OMA</span> Mensajes Orales</th>
+          <th><span class="badge badge-sma">SMA</span> Mensajes Firmados</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Autenticación</td><td>Ninguna (mensajes falsificables)</td><td>Firma digital criptográfica</td></tr>
+        <tr><td>Nodos mínimos</td><td>3m + 1</td><td>2m + 1</td></tr>
+        <tr><td>Complejidad</td><td>O(n^m) — exponencial</td><td>O(n²) — cuadrática</td></tr>
+        <tr><td>Mecanismo</td><td>Votación por mayoría recursiva</td><td>Verificación de firmas digitales</td></tr>
+        <tr><td>Aplicabilidad</td><td>Teórica / entornos sin PKI</td><td>Sistemas distribuidos seguros modernos</td></tr>
+        <tr><td>Forja de mensajes</td><td>Posible por traidores</td><td>Imposible (firma infalsificable)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Principio clave:</strong> La autenticación mejora la resiliencia del sistema. Este principio sigue siendo válido en todos los protocolos de consenso modernos — cuanto más robusta la criptografía, menor la cantidad de nodos honestos necesaria para mantener el consenso.
+    </div>
+  </section>
+
+  <!-- ═══════════ PBFT ═══════════ -->
+  <section id="pbft">
+    <div class="section-label">04 · PBFT</div>
+    <h2>Practical Byzantine Fault Tolerance</h2>
+    <p>En 1999, Miguel Castro y Barbara Liskov propusieron el algoritmo <strong>PBFT</strong> como una solución práctica y eficiente al problema original de Lamport. Mantiene la regla fundamental (3f + 1 nodos para tolerar f defectuosos) pero opera en tres fases bien definidas:</p>
+
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">1️⃣</div>
+        <h4>Pre-preparar</h4>
+        <p>El nodo primario asigna un número de secuencia a la solicitud y la difunde a todos los réplicas.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">2️⃣</div>
+        <h4>Preparar</h4>
+        <p>Cada réplica verifica la solicitud y envía un mensaje de preparación a todos los demás nodos.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">3️⃣</div>
+        <h4>Confirmar</h4>
+        <p>Tras recibir 2f+1 mensajes de preparación, cada réplica envía un mensaje de confirmación y ejecuta la solicitud.</p>
+      </div>
+    </div>
+
+    <div class="img-block">
+      <img src="https://miro.medium.com/v2/resize:fit:1400/1*BNrEQXOY4SJpGkEjc3kFrA.png" alt="Diagrama de fases PBFT" onerror="this.src='https://www.mdpi.com/electronics/electronics-12-03801/article_deploy/html/images/electronics-12-03801-g002.png'">
+      <div class="img-caption">Protocolo PBFT: las tres fases de consenso con intercambio de mensajes entre nodos réplica</div>
+    </div>
+
+    <h3>Características y adopción</h3>
+    <p>PBFT añade un overhead de comunicación de aproximadamente el <strong>3%</strong> respecto a sistemas sin tolerancia bizantina, lo que lo hace viable en entornos de producción. Ha sido adoptado en:</p>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">🔗</div>
+        <h4>Hyperledger Fabric</h4>
+        <p>Blockchain permisionada empresarial. Usado en finanzas, cadenas de suministro y salud.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏦</div>
+        <h4>Finanzas HFT</h4>
+        <p>Sistemas de trading de alta frecuencia donde la integridad y velocidad son críticas.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🗄️</div>
+        <h4>BD Distribuidas</h4>
+        <p>Bases de datos replicadas que requieren consistencia fuerte en entornos adversariales.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ APLICACIONES MODERNAS ═══════════ -->
+  <section id="aplicaciones">
+    <div class="section-label">05 · Aplicaciones modernas</div>
+    <h2>Del ejército bizantino al mundo digital</h2>
+
+    <h3>Blockchain y consenso descentralizado</h3>
+    <p>El Problema de los Generales Bizantinos es el fundamento conceptual de los mecanismos de consenso en redes blockchain. Bitcoin resuelve el problema de forma probabilística mediante <strong>Prueba de Trabajo (PoW)</strong>: la mayoría computacional — más del 50% del poder de hash — determina la versión válida de la cadena. Ethereum y otras plataformas utilizan variantes como Prueba de Participación (PoS).</p>
+
+    <div class="img-block">
+      <img src="https://river.com/learn/img/bitcoin-node/What-is-a-Bitcoin-Node.png" alt="Red de nodos Bitcoin" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Bitcoin.svg/640px-Bitcoin.svg.png'">
+      <div class="img-caption">Red de nodos Bitcoin: cada nodo valida transacciones de forma independiente, implementando tolerancia bizantina probabilística</div>
+    </div>
+
+    <h3>Microservicios y arquitectura distribuida</h3>
+    <p>En una arquitectura de microservicios, cada servicio (pedidos, inventario, pagos) representa un nodo independiente. Si el servicio de pedidos falla o devuelve datos incorrectos, el sistema en su conjunto puede alcanzar estados inconsistentes. Los principios del problema bizantino guían el diseño de mecanismos de reintento, validación de respuestas y detección de fallos.</p>
+
+    <div class="img-block">
+      <img src="https://moleculer.services/docs/0.13/assets/nodes.svg" alt="Arquitectura de microservicios con nodos" onerror="this.src='https://www.plantuml.com/plantuml/png/SoWkIImgAStDuNBAJrBGjLDmpCbCJbMmKiX8pSd9vt98pKi1IW80'">
+      <div class="img-caption">Arquitectura de microservicios: cada servicio es un nodo independiente que puede exhibir fallos bizantinos</div>
+    </div>
+
+    <h3>Tipos de fallos en sistemas distribuidos</h3>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">💤</div>
+        <h4>Fallo de Detención (Crash)</h4>
+        <p>El nodo simplemente deja de responder. Detectable mediante timeouts o heartbeats. Más sencillo de manejar.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🎭</div>
+        <h4>Fallo Bizantino</h4>
+        <p>El nodo sigue activo pero envía respuestas incorrectas, contradictorias o maliciosas. Mucho más difícil de detectar.</p>
+      </div>
+    </div>
+
+    <h3>Protocolos de comunicación</h3>
+    <p>Protocolos como JSON (estándar de facto para APIs REST), gRPC (basado en Protocol Buffers), GraphQL y XML/SOAP son intentos de resolver la interoperabilidad entre sistemas heterogéneos. El problema bizantino subyace en todos ellos: ¿cómo garantizar que el mensaje que llega a un nodo es el mismo que fue enviado, y que el nodo emisor no está mintiendo?</p>
+  </section>
+
+  <!-- ═══════════ LÍNEA DE TIEMPO ═══════════ -->
+  <section id="historia">
+    <div class="section-label">06 · Evolución histórica</div>
+    <h2>Cuatro décadas de avances</h2>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1980</div>
+        <h4>Reaching Agreement in the Presence of Faults</h4>
+        <p>Pease, Shostak y Lamport sientan las bases teóricas del consenso con fallos, publicado en Journal of the ACM.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1982</div>
+        <h4>El Problema de los Generales Bizantinos</h4>
+        <p>Lamport, Shostak y Pease formalizan el problema con la metáfora militar. Se establecen OMA y SMA. Publicado en ACM TOPLAS.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1990s</div>
+        <h4>Protocolo Paxos</h4>
+        <p>Lamport desarrolla Paxos, protocolo de consenso asíncrono para sistemas con fallos de detención (no byzantinos), base de Zookeeper y etcd.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">1999</div>
+        <h4>PBFT — Castro y Liskov</h4>
+        <p>Primera solución práctica y eficiente. Reduce el overhead de comunicación al ~3%, abriendo la puerta a aplicaciones reales.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2008</div>
+        <h4>Bitcoin — Satoshi Nakamoto</h4>
+        <p>Resuelve el problema de forma probabilística con Proof of Work, permitiendo consenso en redes abiertas y sin permisos.</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-year">2015–hoy</div>
+        <h4>Era moderna: BFT en producción</h4>
+        <p>Hyperledger Fabric, Tendermint, HotStuff (usado por Meta/Libra/Diem), Ethereum PoS y nuevos algoritmos cuántico-resistentes (QDBFT, 2024–2025) llevan BFT a escala global.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ IMPLICACIONES Y LIMITACIONES ═══════════ -->
+  <section id="limitaciones">
+    <div class="section-label">07 · Limitaciones e investigación activa</div>
+    <h2>Desafíos sin resolver</h2>
+    <p>A pesar de los avances logrados desde 1982, la tolerancia a fallos bizantinos sigue siendo un problema activo de investigación. Trabajos recientes (Nature Scientific Reports, 2024; arXiv 2025) continúan proponiendo mejoras.</p>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon">📈</div>
+        <h4>Escalabilidad</h4>
+        <p>La cantidad de mensajes crece cuadráticamente O(n²) con el número de nodos, un cuello de botella para sistemas de muy gran escala.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⏱️</div>
+        <h4>Suposición de sincronía</h4>
+        <p>Muchos algoritmos BFT asumen redes sincrónicas o parcialmente sincrónicas, lo que no siempre se cumple en Internet real.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">🔐</div>
+        <h4>Identificación de nodos</h4>
+        <p>PBFT requiere que el conjunto de nodos sea conocido de antemano, haciéndolo más adecuado para redes permisionadas que abiertas.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">⚛️</div>
+        <h4>Amenaza cuántica</h4>
+        <p>La computación cuántica amenaza los criptosistemas de clave pública sobre los que se basa SMA y PBFT. En 2025 se trabaja activamente en algoritmos BFT post-cuánticos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CONCLUSIONES ═══════════ -->
+  <section id="conclusiones">
+    <div class="section-label">08 · Conclusiones</div>
+    <h2>El problema de la confianza</h2>
+    <p>El Problema de los Generales Bizantinos formalizó uno de los desafíos más profundos de la computación distribuida: cómo lograr consenso en presencia de nodos que fallan o actúan maliciosamente. Sus dos soluciones — OMA y SMA — establecieron los principios fundamentales de la tolerancia a fallos bizantinos.</p>
+    <p>La regla <strong>n ≥ 3m + 1</strong> es una constante que reaparece en todos los protocolos de consenso modernos, desde PBFT hasta los mecanismos de blockchain. Comprender este fundamento es indispensable para diseñar sistemas distribuidos robustos, ya sea en microservicios, bases de datos replicadas o redes descentralizadas.</p>
+
+    <div class="rule-box">
+      <div class="formula" style="font-size:1.3rem;">En sistemas distribuidos, el mayor desafío no es<br>la comunicación — es la <span>confianza</span>.</div>
+      <p>Lamport, 1982 — principio vigente en toda arquitectura distribuida moderna</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ REFERENCIAS ═══════════ -->
+  <section class="refs">
+    <div class="section-label">Referencias</div>
+    <h2>Bibliografía</h2>
+    <ul class="ref-list">
+      <li>Lamport, L., Shostak, R., &amp; Pease, M. (1982). The Byzantine Generals Problem. <em>ACM Transactions on Programming Languages and Systems</em>, 4(3), 382–401.</li>
+      <li>Castro, M., &amp; Liskov, B. (1999). Practical Byzantine Fault Tolerance. <em>Proceedings of OSDI</em>, 173–186.</li>
+      <li>Pease, M., Shostak, R., &amp; Lamport, L. (1980). Reaching Agreement in the Presence of Faults. <em>Journal of the ACM</em>, 27(2), 228–234.</li>
+      <li>Wang et al. (2026). Byzantine-robust distributed vertical learning over time-varying networks. <em>Automatica</em>, 191.</li>
+      <li>Scientific Reports (2024). An improved practical Byzantine fault tolerance algorithm for aggregating node preferences. <em>Nature</em>.</li>
+      <li>Baeldung on Computer Science. (2024). Distributed Systems: The Byzantine Generals Problem. <a href="https://www.baeldung.com/cs/distributed-systems-the-byzantine-generals-problem" target="_blank">baeldung.com</a></li>
+      <li>GeeksforGeeks. (2025). Byzantine Fault Tolerance in Distributed System. <a href="https://www.geeksforgeeks.org/system-design/byzantine-fault-tolerance-in-distributed-system/" target="_blank">geeksforgeeks.org</a></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <p>José Augusto Zambrano Durán · Taller de Programación · Trinidad – Beni – Bolivia · 2025</p>
+  <p style="margin-top:.4rem; opacity:.5;">Docente: Raul Marcelo Calderon Fuentes</p>
+</footer>
+
+</body>
+</html>
